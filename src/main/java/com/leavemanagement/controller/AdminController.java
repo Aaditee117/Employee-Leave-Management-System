@@ -385,6 +385,39 @@ public class AdminController {
         return "admin/leave-requests";
     }
 
+    @PostMapping("/leave-requests/approve/{id}")
+    public String approveLeaveRequest(@PathVariable Long id,
+                                       @AuthenticationPrincipal User principal,
+                                       RedirectAttributes redirectAttributes) {
+        try {
+            User user = userService.findById(principal.getId())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+            leaveService.approveLeave(id, user);
+            redirectAttributes.addFlashAttribute("success", "Leave request approved successfully");
+        } catch (Exception e) {
+            log.error("Error approving leave request", e);
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/leave-requests";
+    }
+
+    @PostMapping("/leave-requests/reject/{id}")
+    public String rejectLeaveRequest(@PathVariable Long id,
+                                      @RequestParam(required = false) String reason,
+                                      @AuthenticationPrincipal User principal,
+                                      RedirectAttributes redirectAttributes) {
+        try {
+            User user = userService.findById(principal.getId())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+            leaveService.rejectLeave(id, user, reason);
+            redirectAttributes.addFlashAttribute("success", "Leave request rejected");
+        } catch (Exception e) {
+            log.error("Error rejecting leave request", e);
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/leave-requests";
+    }
+
     // ==================== Reports ====================
 
     @GetMapping("/reports")
