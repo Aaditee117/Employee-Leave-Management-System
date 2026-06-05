@@ -40,6 +40,9 @@ public class User implements UserDetails {
     @Column(unique = true, nullable = false)
     private String email;
 
+    @Column(name = "password_hash")
+    private String passwordHash;
+
     @Column(name = "phone_number")
     private String phoneNumber;
 
@@ -98,7 +101,7 @@ public class User implements UserDetails {
 
     @Override
     public String getPassword() {
-        return null; // OTP-based auth, no password
+        return passwordHash; // Support both password and OTP-based auth
     }
 
     @Override

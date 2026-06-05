@@ -21,6 +21,12 @@ public class RegistrationDTO {
     @NotBlank(message = "Email is required")
     private String email;
 
+    @NotBlank(message = "Password is required")
+    private String password;
+
+    @NotBlank(message = "Please confirm your password")
+    private String confirmPassword;
+
     private String phoneNumber;
 
     private Long departmentId;
