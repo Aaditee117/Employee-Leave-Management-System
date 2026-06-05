@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "leave_balances", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"employee_id", "leave_type_id", "year"})
+    @UniqueConstraint(columnNames = {"employee_id", "leave_type_id", "leave_year"})
 })
 @Getter
 @Setter
@@ -28,7 +28,7 @@ public class LeaveBalance {
     @JoinColumn(name = "leave_type_id", nullable = false)
     private LeaveType leaveType;
 
-    @Column(nullable = false)
+    @Column(name = "leave_year", nullable = false)
     private Integer year;
 
     @Column(name = "total_days", nullable = false)

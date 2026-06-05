@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Departments')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container-fluid py-4">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-building me-2"></i>Manage Departments</h2>
+                <a th:href="@{/admin/departments/add}" class="btn btn-primary">
+                    <i class="bi bi-building-add me-2"></i>Add Department
+                </a>
+            </div>
+
+            <!-- Alert Messages -->
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i>
+                <span th:text="${success}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="row g-4">
+                <div th:if="${#lists.isEmpty(departments)}" class="col-12 text-center text-muted py-5">
+                    <i class="bi bi-building" style="font-size: 4rem;"></i>
+                    <p class="mt-3">No departments found</p>
+                    <a th:href="@{/admin/departments/add}" class="btn btn-primary">Add First Department</a>
+                </div>
+                <div th:unless="${#lists.isEmpty(departments)}" th:each="dept : ${departments}" class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title mb-0" th:text="${dept.name}">Department Name</h5>
+                                <span class="badge" th:classappend="${dept.isActive} ? 'bg-success' : 'bg-danger'"
+                                      th:text="${dept.isActive} ? 'Active' : 'Inactive'">Active</span>
+                            </div>
+                            <p class="card-text text-muted small" th:text="${dept.description ?: 'No description'}">Description</p>
+                            <ul class="list-unstyled mb-3">
+                                <li class="mb-1">
+                                    <i class="bi bi-person-badge me-2 text-primary"></i>
+                                    Manager: <strong th:text="${dept.managerName ?: 'Not assigned'}">Manager Name</strong>
+                                </li>
+                                <li>
+                                    <i class="bi bi-people me-2 text-primary"></i>
+                                    Employees: <strong th:text="${dept.employeeCount}">0</strong>
+                                </li>
+                            </ul>
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/admin/departments/edit/{id}(id=${dept.id})}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil me-1"></i>Edit
+                                </a>
+                                <form th:action="@{/admin/departments/toggle-status/{id}(id=${dept.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning"
+                                            th:text="${dept.isActive} ? 'Deactivate' : 'Activate'">Toggle</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

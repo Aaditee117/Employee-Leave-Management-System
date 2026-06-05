@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Employee' : 'Add Employee')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container-fluid py-4">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">
+                                <i class="bi" th:classappend="${isEdit} ? 'bi-pencil' : 'bi-person-plus'" th:text="' '"></i>
+                                <span th:text="${isEdit} ? 'Edit Employee' : 'Add New Employee'">Add Employee</span>
+                            </h4>
+                        </div>
+                        <div class="card-body p-4">
+                            <!-- Alert Messages -->
+                            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-circle me-2"></i>
+                                <span th:text="${error}"></span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+
+                            <form th:action="${isEdit} ? @{/admin/employees/edit/{id}(id=${userDTO.id})} : @{/admin/employees/add}" 
+                                  th:object="${userDTO}" method="post">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="firstName" class="form-label">First Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="firstName" th:field="*{firstName}" required>
+                                        <div th:if="${#fields.hasErrors('firstName')}" class="text-danger small" 
+                                             th:errors="*{firstName}"></div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="lastName" class="form-label">Last Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="lastName" th:field="*{lastName}" required>
+                                        <div th:if="${#fields.hasErrors('lastName')}" class="text-danger small" 
+                                             th:errors="*{lastName}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="email" th:field="*{email}" 
+                                           th:disabled="${isEdit}" required>
+                                    <div th:if="${#fields.hasErrors('email')}" class="text-danger small" 
+                                         th:errors="*{email}"></div>
+                                    <small th:if="${isEdit}" class="text-muted">Email cannot be changed</small>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="phoneNumber" class="form-label">Phone Number</label>
+                                        <input type="tel" class="form-control" id="phoneNumber" th:field="*{phoneNumber}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="role" class="form-label">Role <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="role" th:field="*{role}" required>
+                                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}">Role</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="departmentId" class="form-label">Department</label>
+                                        <select class="form-select" id="departmentId" th:field="*{departmentId}">
+                                            <option value="">Select Department</option>
+                                            <option th:each="dept : ${departments}" 
+                                                    th:value="${dept.id}" 
+                                                    th:text="${dept.name}">Department</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="managerId" class="form-label">Manager</label>
+                                        <select class="form-select" id="managerId" th:field="*{managerId}">
+                                            <option value="">Select Manager</option>
+                                            <option th:each="mgr : ${managers}" 
+                                                    th:value="${mgr.id}" 
+                                                    th:text="${mgr.firstName} + ' ' + ${mgr.lastName}">Manager</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <a th:href="@{/admin/employees}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-x-circle me-2"></i>Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        <span th:text="${isEdit} ? 'Update Employee' : 'Add Employee'">Save</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

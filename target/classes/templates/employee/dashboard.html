@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Employee Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container-fluid py-4">
+        <div class="container">
+            <!-- Welcome Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">Welcome, <span th:text="${user.firstName}">User</span>!</h2>
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-building me-1"></i>
+                        <span th:text="${user.departmentName} ?: 'No Department Assigned'">Department</span>
+                        <span class="mx-2">|</span>
+                        <i class="bi bi-person-badge me-1"></i>
+                        <span th:text="${user.employeeId}">EMP001</span>
+                    </p>
+                </div>
+                <a th:href="@{/employee/apply-leave}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>Apply for Leave
+                </a>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-warning bg-opacity-10 p-3 rounded">
+                                        <i class="bi bi-hourglass-split text-warning fs-3"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-1">Pending Requests</h6>
+                                    <h3 class="mb-0" th:text="${pendingCount}">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-success bg-opacity-10 p-3 rounded">
+                                        <i class="bi bi-check-circle text-success fs-3"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-1">Approved Leaves</h6>
+                                    <h3 class="mb-0" th:text="${approvedCount}">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-primary bg-opacity-10 p-3 rounded">
+                                        <i class="bi bi-calendar-check text-primary fs-3"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="text-muted mb-1">Current Year</h6>
+                                    <h3 class="mb-0" th:text="${currentYear}">2024</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Leave Balance Card -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Leave Balance</h5>
+                            <a th:href="@{/employee/leave-balance}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${#lists.isEmpty(balances)}" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-1"></i>
+                                <p class="mt-2">No leave balances found</p>
+                            </div>
+                            <div th:unless="${#lists.isEmpty(balances)}">
+                                <div th:each="balance : ${balances}" class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span th:text="${balance.leaveTypeName}">Leave Type</span>
+                                        <span>
+                                            <strong th:text="${balance.availableDays}">0</strong> / 
+                                            <span th:text="${balance.totalDays}">0</span> days
+                                        </span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-success" role="progressbar" 
+                                             th:style="'width: ' + ${(balance.availableDays / balance.totalDays) * 100} + '%'"></div>
+                                    </div>
+                                    <small class="text-muted">
+                                        Used: <span th:text="${balance.usedDays}">0</span> | 
+                                        Pending: <span th:text="${balance.pendingDays}">0</span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Requests Card -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Requests</h5>
+                            <a th:href="@{/employee/leave-history}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${#lists.isEmpty(recentRequests)}" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-1"></i>
+                                <p class="mt-2">No leave requests found</p>
+                            </div>
+                            <div th:unless="${#lists.isEmpty(recentRequests)}" class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Type</th>
+                                            <th>Dates</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="request : ${recentRequests}">
+                                            <td th:text="${request.leaveTypeName}">Casual</td>
+                                            <td>
+                                                <small th:text="${request.startDate} + ' to ' + ${request.endDate}">Date Range</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge" 
+                                                      th:classappend="${request.status == 'PENDING'} ? 'bg-warning' : 
+                                                                      (${request.status == 'APPROVED'} ? 'bg-success' : 
+                                                                      (${request.status == 'REJECTED'} ? 'bg-danger' : 'bg-secondary'))"
+                                                      th:text="${request.status}">Status</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

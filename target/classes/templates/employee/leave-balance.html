@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Leave Balance')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container-fluid py-4">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-pie-chart me-2"></i>Leave Balance - <span th:text="${currentYear}">2024</span></h2>
+                <a th:href="@{/employee/apply-leave}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>Apply for Leave
+                </a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(balances)}" class="text-center text-muted py-5">
+                <i class="bi bi-inbox" style="font-size: 4rem;"></i>
+                <p class="mt-3">No leave balances found</p>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(balances)}" class="row g-4">
+                <div th:each="balance : ${balances}" class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3" th:text="${balance.leaveTypeName}">Leave Type</h5>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted">Available</span>
+                                    <span class="fw-bold text-success" th:text="${balance.availableDays} + ' days'">0 days</span>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-success" role="progressbar"
+                                         th:style="'width: ' + ${balance.totalDays > 0 ? (balance.availableDays / balance.totalDays) * 100 : 0} + '%'"></div>
+                                </div>
+                            </div>
+
+                            <ul class="list-unstyled mb-0">
+                                <li class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted">Total Allocated</span>
+                                    <span th:text="${balance.totalDays}">0</span>
+                                </li>
+                                <li class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted">Used</span>
+                                    <span class="text-danger" th:text="${balance.usedDays}">0</span>
+                                </li>
+                                <li class="d-flex justify-content-between py-2 border-bottom">
+                                    <span class="text-muted">Pending Approval</span>
+                                    <span class="text-warning" th:text="${balance.pendingDays}">0</span>
+                                </li>
+                                <li th:if="${balance.carryForwardDays > 0}" class="d-flex justify-content-between py-2">
+                                    <span class="text-muted">Carry Forward</span>
+                                    <span class="text-info" th:text="${balance.carryForwardDays}">0</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

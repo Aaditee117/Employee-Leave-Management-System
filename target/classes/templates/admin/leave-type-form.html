@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Leave Type' : 'Add Leave Type')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container-fluid py-4">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">
+                                <i class="bi" th:classappend="${isEdit} ? 'bi-pencil' : 'bi-plus-circle'" th:text="' '"></i>
+                                <span th:text="${isEdit} ? 'Edit Leave Type' : 'Add New Leave Type'">Add Leave Type</span>
+                            </h4>
+                        </div>
+                        <div class="card-body p-4">
+                            <!-- Alert Messages -->
+                            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-circle me-2"></i>
+                                <span th:text="${error}"></span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+
+                            <form th:action="${isEdit} ? @{/admin/leave-types/edit/{id}(id=${leaveTypeDTO.id})} : @{/admin/leave-types/add}" 
+                                  th:object="${leaveTypeDTO}" method="post">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Leave Type Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="name" th:field="*{name}" required>
+                                    <div th:if="${#fields.hasErrors('name')}" class="text-danger small" 
+                                         th:errors="*{name}"></div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="description" th:field="*{description}" rows="2"
+                                              placeholder="Brief description of this leave type"></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="defaultDays" class="form-label">Default Days Per Year <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="defaultDays" th:field="*{defaultDays}" 
+                                           min="0" max="365" required>
+                                    <div th:if="${#fields.hasErrors('defaultDays')}" class="text-danger small" 
+                                         th:errors="*{defaultDays}"></div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="isPaid" th:field="*{isPaid}">
+                                            <label class="form-check-label" for="isPaid">Paid Leave</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="isCarryForward" th:field="*{isCarryForward}">
+                                            <label class="form-check-label" for="isCarryForward">Allow Carry Forward</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4" id="carryForwardDays">
+                                    <label for="maxCarryForwardDays" class="form-label">Max Carry Forward Days</label>
+                                    <input type="number" class="form-control" id="maxCarryForwardDays" th:field="*{maxCarryForwardDays}" 
+                                           min="0" max="365">
+                                    <small class="text-muted">Maximum days that can be carried forward to next year</small>
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <a th:href="@{/admin/leave-types}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-x-circle me-2"></i>Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        <span th:text="${isEdit} ? 'Update Leave Type' : 'Add Leave Type'">Save</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+    
+    <script>
+        document.getElementById('isCarryForward').addEventListener('change', function() {
+            document.getElementById('carryForwardDays').style.display = this.checked ? 'block' : 'none';
+        });
+        // Initial state
+        document.getElementById('carryForwardDays').style.display = 
+            document.getElementById('isCarryForward').checked ? 'block' : 'none';
+    </script>
+</body>
+</html>

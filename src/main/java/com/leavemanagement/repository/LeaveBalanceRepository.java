@@ -21,7 +21,7 @@ public interface LeaveBalanceRepository extends JpaRepository<LeaveBalance, Long
     @Query("SELECT lb FROM LeaveBalance lb WHERE lb.employee.id = :employeeId AND lb.year = :year AND lb.leaveType.isActive = true")
     List<LeaveBalance> findActiveBalancesByEmployeeAndYear(@Param("employeeId") Long employeeId, @Param("year") Integer year);
 
-    @Query("SELECT SUM(lb.availableDays) FROM LeaveBalance lb WHERE lb.employee.id = :employeeId AND lb.year = :year")
+    @Query("SELECT SUM(lb.totalDays - lb.usedDays - lb.pendingDays) FROM LeaveBalance lb WHERE lb.employee.id = :employeeId AND lb.year = :year")
     Double getTotalAvailableDays(@Param("employeeId") Long employeeId, @Param("year") Integer year);
 
     boolean existsByEmployeeIdAndLeaveTypeIdAndYear(Long employeeId, Long leaveTypeId, Integer year);
