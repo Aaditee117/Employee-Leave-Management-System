@@ -10,6 +10,7 @@ import com.leavemanagement.repository.UserRepository;
 import com.leavemanagement.service.LeaveService;
 import com.leavemanagement.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final LeaveService leaveService;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public User register(RegistrationDTO registrationDTO) {
@@ -38,6 +40,7 @@ public class UserServiceImpl implements UserService {
                 .firstName(registrationDTO.getFirstName())
                 .lastName(registrationDTO.getLastName())
                 .email(registrationDTO.getEmail())
+                .passwordHash(passwordEncoder.encode(registrationDTO.getPassword()))
                 .phoneNumber(registrationDTO.getPhoneNumber())
                 .employeeId(generateEmployeeId())
                 .role(Role.EMPLOYEE)

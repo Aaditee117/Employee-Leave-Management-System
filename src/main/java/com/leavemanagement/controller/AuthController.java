@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -29,11 +30,60 @@ public class AuthController {
     private final OtpService otpService;
     private final EmailService emailService;
     private final DepartmentService departmentService;
+    private final PasswordEncoder passwordEncoder;
 
     @GetMapping("/login")
     public String showLoginPage(Model model) {
         model.addAttribute("loginDTO", new LoginDTO());
         return "login";
+    }
+
+    @PostMapping("/login/password")
+    public String loginWithPassword(@RequestParam String email,
+                                    @RequestParam String password,
+                                    HttpServletRequest request,
+                                    RedirectAttributes redirectAttributes) {
+        try {
+            User user = userService.findByEmail(email).orElse(null);
+            
+            if (user == null) {
+                redirectAttributes.addFlashAttribute("error", "Invalid email or password");
+                return "redirect:/login";
+            }
+            
+            if (!user.getIsActive()) {
+                redirectAttributes.addFlashAttribute("error", "Your account is deactivated. Please contact admin.");
+                return "redirect:/login";
+            }
+            
+            if (!user.getIsVerified()) {
+                redirectAttributes.addFlashAttribute("error", "Please verify your email first. Check your inbox for OTP.");
+                return "redirect:/login";
+            }
+            
+            // Check password
+            if (user.getPasswordHash() == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
+                redirectAttributes.addFlashAttribute("error", "Invalid email or password");
+                return "redirect:/login";
+            }
+            
+            // Authenticate user
+            HttpSession session = request.getSession();
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+            SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+            securityContext.setAuthentication(authentication);
+            SecurityContextHolder.setContext(securityContext);
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, securityContext);
+            
+            log.info("User {} logged in with password", email);
+            return "redirect:/dashboard";
+            
+        } catch (Exception e) {
+            log.error("Error during password login", e);
+            redirectAttributes.addFlashAttribute("error", "Login failed. Please try again.");
+            return "redirect:/login";
+        }
     }
 
     @PostMapping("/login/request-otp")
