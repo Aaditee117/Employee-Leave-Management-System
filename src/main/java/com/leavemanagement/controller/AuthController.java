@@ -4,12 +4,16 @@ import com.leavemanagement.dto.LoginDTO;
 import com.leavemanagement.dto.RegistrationDTO;
 import com.leavemanagement.model.User;
 import com.leavemanagement.service.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -83,9 +87,11 @@ public class AuthController {
     @PostMapping("/verify-otp")
     public String verifyOtp(@RequestParam String otp,
                             @RequestParam String type,
-                            HttpSession session,
+                            HttpServletRequest request,
+                            HttpServletResponse response,
                             RedirectAttributes redirectAttributes) {
         try {
+            HttpSession session = request.getSession();
             String email = (String) session.getAttribute("loginEmail");
             
             if (email == null) {
@@ -106,12 +112,18 @@ public class AuthController {
             // Mark user as verified if this is registration
             if ("register".equals(type) && !user.getIsVerified()) {
                 userService.verifyUser(email);
+                user = userService.findByEmail(email).orElseThrow();
             }
 
-            // Authenticate user
+            // Authenticate user and save security context to session
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+            SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+            securityContext.setAuthentication(authentication);
+            SecurityContextHolder.setContext(securityContext);
+            
+            // Save security context to session
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, securityContext);
 
             // Clean up session
             session.removeAttribute("loginEmail");
