@@ -53,6 +53,35 @@
                            placeholder="+1 (234) 567-8900">
                 </div>
 
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" th:field="*{password}"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" 
+                                   placeholder="Min 6 characters" required minlength="6">
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password', 'toggleIcon1')">
+                                <i class="bi bi-eye" id="toggleIcon1"></i>
+                            </button>
+                        </div>
+                        <div th:if="${#fields.hasErrors('password')}" class="text-danger small" 
+                             th:errors="*{password}"></div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="confirmPassword" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}"
+                                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'" 
+                                   placeholder="Re-enter password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword', 'toggleIcon2')">
+                                <i class="bi bi-eye" id="toggleIcon2"></i>
+                            </button>
+                        </div>
+                        <div th:if="${#fields.hasErrors('confirmPassword')}" class="text-danger small" 
+                             th:errors="*{confirmPassword}"></div>
+                    </div>
+                </div>
+
                 <div class="mb-4">
                     <label for="departmentId" class="form-label">Department</label>
                     <select class="form-select" id="departmentId" th:field="*{departmentId}">
@@ -91,5 +120,31 @@
     </div>
 
     <div th:replace="~{fragments/layout :: scripts}"></div>
+    
+    <script>
+        function togglePassword(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('bi-eye');
+                toggleIcon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('bi-eye-slash');
+                toggleIcon.classList.add('bi-eye');
+            }
+        }
+        
+        // Password match validation
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            if (this.value !== password) {
+                this.setCustomValidity('Passwords do not match');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    </script>
 </body>
 </html>
