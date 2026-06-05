@@ -33,6 +33,21 @@
                                 </div>
                             </div>
 
+                            <!-- Approval Flow Info -->
+                            <div class="alert alert-info mb-4">
+                                <h6 class="alert-heading"><i class="bi bi-diagram-3 me-2"></i>Approval Flow</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <small class="text-muted">Department:</small>
+                                        <p class="mb-1 fw-bold" th:text="${departmentName}">Department Name</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted">Your Leave Will Be Approved By:</small>
+                                        <p class="mb-0 fw-bold text-primary" th:text="${approverName}">Manager Name</p>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Leave Application Form -->
                             <form th:action="@{/employee/apply-leave}" th:object="${leaveRequestDTO}" method="post">
                                 <div class="row">

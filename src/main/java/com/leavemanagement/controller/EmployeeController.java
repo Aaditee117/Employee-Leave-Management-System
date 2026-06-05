@@ -71,12 +71,24 @@ public class EmployeeController {
         model.addAttribute("pendingCount", pendingCount);
         model.addAttribute("approvedCount", approvedCount);
         model.addAttribute("currentYear", currentYear);
+        
+        // Add approval flow info
+        String approverName = "N/A";
+        if (user.getManager() != null) {
+            approverName = user.getManager().getFirstName() + " " + user.getManager().getLastName();
+        } else if (user.getDepartment() != null && user.getDepartment().getManager() != null) {
+            approverName = user.getDepartment().getManager().getFirstName() + " " + user.getDepartment().getManager().getLastName();
+        }
+        model.addAttribute("approverName", approverName);
+        model.addAttribute("departmentName", user.getDepartment() != null ? user.getDepartment().getName() : "N/A");
 
         return "employee/dashboard";
     }
 
     @GetMapping("/apply-leave")
-    public String showApplyLeavePage(@AuthenticationPrincipal User user, Model model) {
+    public String showApplyLeavePage(@AuthenticationPrincipal User principal, Model model) {
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
         int currentYear = Year.now().getValue();
         
         model.addAttribute("leaveRequestDTO", new LeaveRequestDTO());
@@ -87,15 +99,27 @@ public class EmployeeController {
                 .collect(Collectors.toList()));
         model.addAttribute("minDate", LocalDate.now().toString());
         
+        // Show approval flow info
+        String approverName = "N/A";
+        if (user.getManager() != null) {
+            approverName = user.getManager().getFirstName() + " " + user.getManager().getLastName();
+        } else if (user.getDepartment() != null && user.getDepartment().getManager() != null) {
+            approverName = user.getDepartment().getManager().getFirstName() + " " + user.getDepartment().getManager().getLastName();
+        }
+        model.addAttribute("approverName", approverName);
+        model.addAttribute("departmentName", user.getDepartment() != null ? user.getDepartment().getName() : "N/A");
+        
         return "employee/apply-leave";
     }
 
     @PostMapping("/apply-leave")
-    public String applyLeave(@AuthenticationPrincipal User user,
+    public String applyLeave(@AuthenticationPrincipal User principal,
                             @Valid @ModelAttribute("leaveRequestDTO") LeaveRequestDTO leaveRequestDTO,
                             BindingResult result,
                             Model model,
                             RedirectAttributes redirectAttributes) {
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
         
         if (result.hasErrors()) {
             model.addAttribute("leaveTypes", leaveTypeService.findAllActive());
@@ -137,9 +161,11 @@ public class EmployeeController {
     }
 
     @GetMapping("/leave-history")
-    public String leaveHistory(@AuthenticationPrincipal User user,
+    public String leaveHistory(@AuthenticationPrincipal User principal,
                                @RequestParam(required = false) Integer year,
                                Model model) {
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
         int selectedYear = year != null ? year : Year.now().getValue();
         
         List<LeaveRequest> requests = leaveService.findByEmployeeAndYear(user.getId(), selectedYear);
@@ -155,7 +181,9 @@ public class EmployeeController {
     }
 
     @GetMapping("/leave-balance")
-    public String leaveBalance(@AuthenticationPrincipal User user, Model model) {
+    public String leaveBalance(@AuthenticationPrincipal User principal, Model model) {
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
         int currentYear = Year.now().getValue();
         
         List<LeaveBalance> balances = leaveService.getLeaveBalances(user.getId(), currentYear);
@@ -170,10 +198,12 @@ public class EmployeeController {
     }
 
     @PostMapping("/cancel-leave/{id}")
-    public String cancelLeave(@AuthenticationPrincipal User user,
+    public String cancelLeave(@AuthenticationPrincipal User principal,
                              @PathVariable Long id,
                              RedirectAttributes redirectAttributes) {
         try {
+            User user = userService.findById(principal.getId())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
             leaveService.cancelLeave(id, user);
             redirectAttributes.addFlashAttribute("success", "Leave request cancelled successfully");
         } catch (Exception e) {
@@ -184,21 +214,25 @@ public class EmployeeController {
     }
 
     @GetMapping("/profile")
-    public String profile(@AuthenticationPrincipal User user, Model model) {
+    public String profile(@AuthenticationPrincipal User principal, Model model) {
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
         UserDTO userDTO = userService.convertToDTO(user);
         model.addAttribute("user", userDTO);
         return "employee/profile";
     }
 
     @GetMapping("/profile/edit")
-    public String editProfile(@AuthenticationPrincipal User user, Model model) {
+    public String editProfile(@AuthenticationPrincipal User principal, Model model) {
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
         UserDTO userDTO = userService.convertToDTO(user);
         model.addAttribute("userDTO", userDTO);
         return "employee/edit-profile";
     }
 
     @PostMapping("/profile/edit")
-    public String updateProfile(@AuthenticationPrincipal User user,
+    public String updateProfile(@AuthenticationPrincipal User principal,
                                @Valid @ModelAttribute("userDTO") UserDTO userDTO,
                                BindingResult result,
                                RedirectAttributes redirectAttributes) {
@@ -208,7 +242,7 @@ public class EmployeeController {
 
         try {
             // Only allow updating certain fields
-            User currentUser = userService.findById(user.getId())
+            User currentUser = userService.findById(principal.getId())
                     .orElseThrow(() -> new RuntimeException("User not found"));
             
             currentUser.setFirstName(userDTO.getFirstName());
