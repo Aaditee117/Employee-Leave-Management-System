@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Team Overview')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container-fluid py-4">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1"><i class="bi bi-people me-2"></i>Team Overview</h2>
+                    <p class="text-muted mb-0">Department: <span th:text="${departmentName}">Engineering</span></p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div th:if="${#lists.isEmpty(teamMembers)}" class="text-center text-muted py-5">
+                        <i class="bi bi-people" style="font-size: 4rem;"></i>
+                        <p class="mt-3">No team members found</p>
+                    </div>
+                    <div th:unless="${#lists.isEmpty(teamMembers)}" class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Employee ID</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="member : ${teamMembers}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3"
+                                                 style="width: 40px; height: 40px;">
+                                                <i class="bi bi-person text-primary"></i>
+                                            </div>
+                                            <div>
+                                                <strong th:text="${member.firstName} + ' ' + ${member.lastName}">John Doe</strong>
+                                                <br>
+                                                <small class="text-muted" th:text="${member.role}">EMPLOYEE</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td th:text="${member.employeeId}">EMP001</td>
+                                    <td th:text="${member.email}">john@example.com</td>
+                                    <td th:text="${member.phoneNumber ?: '-'}">+1234567890</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${member.isActive} ? 'bg-success' : 'bg-danger'"
+                                              th:text="${member.isActive} ? 'Active' : 'Inactive'">Active</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/manager/team/{id}/leaves(id=${member.id})}" 
+                                           class="btn btn-sm btn-outline-primary" title="View Leave History">
+                                            <i class="bi bi-calendar3"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container-fluid py-4">
+        <div class="container">
+            <h2 class="mb-4"><i class="bi bi-file-earmark-bar-graph me-2"></i>Reports & Statistics</h2>
+
+            <div class="row g-4">
+                <!-- Employee Statistics -->
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-people me-2"></i>Employee Statistics</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Total Employees</span>
+                                    <strong th:text="${totalEmployees}">0</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Active Employees</span>
+                                    <strong class="text-success" th:text="${activeEmployees}">0</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Inactive Employees</span>
+                                    <strong class="text-danger" th:text="${totalEmployees - activeEmployees}">0</strong>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department Statistics -->
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="bi bi-building me-2"></i>Department Statistics</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Total Departments</span>
+                                    <strong th:text="${totalDepartments}">0</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Active Departments</span>
+                                    <strong class="text-success" th:text="${activeDepartments}">0</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Leave Types</span>
+                                    <strong th:text="${totalLeaveTypes}">0</strong>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leave Statistics -->
+                <div class="col-md-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Leave Statistics</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <div class="border rounded p-3">
+                                        <h3 class="text-warning" th:text="${pendingRequests}">0</h3>
+                                        <p class="text-muted mb-0">Pending Requests</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="border rounded p-3">
+                                        <h3 class="text-info" th:text="${approvedToday}">0</h3>
+                                        <p class="text-muted mb-0">On Leave Today</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="border rounded p-3">
+                                        <h3 class="text-success" th:text="${leavesThisMonth}">0</h3>
+                                        <p class="text-muted mb-0">Leaves This Month</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="border rounded p-3">
+                                        <h3 class="text-primary" th:text="${totalLeaveTypes}">0</h3>
+                                        <p class="text-muted mb-0">Leave Types</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

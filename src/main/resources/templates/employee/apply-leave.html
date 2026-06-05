@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Apply Leave')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container-fluid py-4">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>Apply for Leave</h4>
+                        </div>
+                        <div class="card-body p-4">
+                            <!-- Alert Messages -->
+                            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-circle me-2"></i>
+                                <span th:text="${error}"></span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+
+                            <!-- Leave Balance Summary -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h6 class="text-muted mb-3">Your Leave Balance</h6>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <span th:each="balance : ${balances}" class="badge bg-light text-dark p-2">
+                                            <span th:text="${balance.leaveTypeName}">Type</span>: 
+                                            <strong th:text="${balance.availableDays}">0</strong> days
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Leave Application Form -->
+                            <form th:action="@{/employee/apply-leave}" th:object="${leaveRequestDTO}" method="post">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="leaveTypeId" class="form-label">Leave Type <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="leaveTypeId" th:field="*{leaveTypeId}" required>
+                                            <option value="">Select Leave Type</option>
+                                            <option th:each="type : ${leaveTypes}" 
+                                                    th:value="${type.id}" 
+                                                    th:text="${type.name}">Leave Type</option>
+                                        </select>
+                                        <div th:if="${#fields.hasErrors('leaveTypeId')}" class="text-danger small" 
+                                             th:errors="*{leaveTypeId}"></div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Half Day?</label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="isHalfDay" th:field="*{isHalfDay}">
+                                            <label class="form-check-label" for="isHalfDay">Yes, applying for half day</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row" id="halfDayOptions" style="display: none;">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="halfDayType" class="form-label">Half Day Type</label>
+                                        <select class="form-select" id="halfDayType" th:field="*{halfDayType}">
+                                            <option value="">Select</option>
+                                            <option value="FIRST_HALF">First Half (Morning)</option>
+                                            <option value="SECOND_HALF">Second Half (Afternoon)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="startDate" class="form-label">Start Date <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" id="startDate" th:field="*{startDate}"
+                                               th:min="${minDate}" required>
+                                        <div th:if="${#fields.hasErrors('startDate')}" class="text-danger small" 
+                                             th:errors="*{startDate}"></div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="endDate" class="form-label">End Date <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" id="endDate" th:field="*{endDate}"
+                                               th:min="${minDate}" required>
+                                        <div th:if="${#fields.hasErrors('endDate')}" class="text-danger small" 
+                                             th:errors="*{endDate}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="reason" class="form-label">Reason</label>
+                                    <textarea class="form-control" id="reason" th:field="*{reason}" rows="3"
+                                              placeholder="Please provide a reason for your leave request (optional)"></textarea>
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <a th:href="@{/employee/dashboard}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-arrow-left me-2"></i>Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-send me-2"></i>Submit Application
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+    
+    <script>
+        document.getElementById('isHalfDay').addEventListener('change', function() {
+            const halfDayOptions = document.getElementById('halfDayOptions');
+            const endDateField = document.getElementById('endDate');
+            const startDateField = document.getElementById('startDate');
+            
+            if (this.checked) {
+                halfDayOptions.style.display = 'block';
+                // For half day, end date should be same as start date
+                endDateField.value = startDateField.value;
+                endDateField.disabled = true;
+            } else {
+                halfDayOptions.style.display = 'none';
+                endDateField.disabled = false;
+            }
+        });
+        
+        document.getElementById('startDate').addEventListener('change', function() {
+            const isHalfDay = document.getElementById('isHalfDay').checked;
+            const endDateField = document.getElementById('endDate');
+            
+            if (isHalfDay) {
+                endDateField.value = this.value;
+            }
+            
+            // Ensure end date is not before start date
+            if (endDateField.value < this.value) {
+                endDateField.value = this.value;
+            }
+            endDateField.min = this.value;
+        });
+    </script>
+</body>
+</html>
