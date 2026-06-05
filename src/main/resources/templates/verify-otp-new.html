@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Verify OTP')}"></head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card animate-fade-in">
+            <div class="auth-header">
+                <div class="mb-3">
+                    <i class="bi bi-shield-lock-fill" style="font-size: 3.5rem; background: linear-gradient(135deg, #4F46E5 0%, #EC4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                </div>
+                <h2>Verify Your Identity</h2>
+                <p class="text-muted">Enter the 6-digit code sent to your email</p>
+                <div th:if="${email}" class="mt-3 p-3 rounded" style="background: var(--primary-lighter);">
+                    <i class="bi bi-envelope-check text-primary me-2"></i>
+                    <span class="text-primary fw-bold" th:text="${email}"></span>
+                </div>
+            </div>
+
+            <!-- Alert Messages -->
+            <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i>
+                <span th:text="${message}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- OTP Verification Form -->
+            <form th:action="@{/verify-otp}" method="post">
+                <input type="hidden" name="type" th:value="${type}">
+                
+                <div class="mb-4">
+                    <label for="otp" class="form-label">Enter 6-Digit Code</label>
+                    <input type="text" class="form-control form-control-lg" id="otp" name="otp" 
+                           maxlength="6" pattern="[0-9]{6}" placeholder="● ● ● ● ● ●"
+                           required autofocus>
+                    <div class="d-flex align-items-center mt-2">
+                        <i class="bi bi-clock text-warning me-2"></i>
+                        <small class="text-muted">OTP expires in 10 minutes</small>
+                    </div>
+                </div>
+                
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-shield-check me-2"></i>Verify & Continue
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center">
+                <div class="d-flex align-items-center my-4">
+                    <hr class="flex-grow-1">
+                    <span class="px-3 text-muted small">NEED HELP?</span>
+                    <hr class="flex-grow-1">
+                </div>
+
+                <p class="mb-3">Didn't receive the code?</p>
+                <form th:action="@{/resend-otp}" method="post" class="d-inline">
+                    <input type="hidden" name="type" th:value="${type}">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Resend OTP
+                    </button>
+                </form>
+
+                <div class="mt-4">
+                    <a th:href="@{/login}" class="text-muted text-decoration-none small">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+    
+    <script>
+        // Auto-focus and auto-submit when 6 digits entered
+        const otpInput = document.getElementById('otp');
+        otpInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            if (this.value.length === 6) {
+                this.form.submit();
+            }
+        });
+    </script>
+</body>
+</html>
