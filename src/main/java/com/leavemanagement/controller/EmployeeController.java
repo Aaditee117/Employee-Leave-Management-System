@@ -35,7 +35,11 @@ public class EmployeeController {
     private final LeaveTypeService leaveTypeService;
 
     @GetMapping("/dashboard")
-    public String dashboard(@AuthenticationPrincipal User user, Model model) {
+    public String dashboard(@AuthenticationPrincipal User principal, Model model) {
+        // Fetch fresh user from database to avoid lazy loading issues
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
         int currentYear = Year.now().getValue();
         
         // Get leave balances

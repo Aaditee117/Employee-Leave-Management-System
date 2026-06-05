@@ -30,7 +30,11 @@ public class AdminController {
     private final LeaveService leaveService;
 
     @GetMapping("/dashboard")
-    public String dashboard(@AuthenticationPrincipal User user, Model model) {
+    public String dashboard(@AuthenticationPrincipal User principal, Model model) {
+        // Fetch fresh user from database to avoid lazy loading issues
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
         // Statistics
         long totalEmployees = userService.getTotalEmployeeCount();
         long activeEmployees = userService.getActiveEmployeeCount();

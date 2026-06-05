@@ -29,7 +29,11 @@ public class ManagerController {
     private final LeaveService leaveService;
 
     @GetMapping("/dashboard")
-    public String dashboard(@AuthenticationPrincipal User user, Model model) {
+    public String dashboard(@AuthenticationPrincipal User principal, Model model) {
+        // Fetch fresh user from database to avoid lazy loading issues
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
         Long departmentId = user.getDepartment() != null ? user.getDepartment().getId() : null;
 
         // Get pending requests count
@@ -67,7 +71,11 @@ public class ManagerController {
     }
 
     @GetMapping("/pending-requests")
-    public String pendingRequests(@AuthenticationPrincipal User user, Model model) {
+    public String pendingRequests(@AuthenticationPrincipal User principal, Model model) {
+        // Fetch fresh user from database
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
         Long departmentId = user.getDepartment() != null ? user.getDepartment().getId() : null;
 
         List<LeaveRequest> requests = departmentId != null
@@ -83,9 +91,11 @@ public class ManagerController {
     }
 
     @GetMapping("/all-requests")
-    public String allRequests(@AuthenticationPrincipal User user,
+    public String allRequests(@AuthenticationPrincipal User principal,
                              @RequestParam(required = false) String status,
                              Model model) {
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
         Long departmentId = user.getDepartment() != null ? user.getDepartment().getId() : null;
 
         List<LeaveRequest> requests = departmentId != null
@@ -112,10 +122,12 @@ public class ManagerController {
     }
 
     @PostMapping("/approve/{id}")
-    public String approveLeave(@AuthenticationPrincipal User user,
+    public String approveLeave(@AuthenticationPrincipal User principal,
                               @PathVariable Long id,
                               RedirectAttributes redirectAttributes) {
         try {
+            User user = userService.findById(principal.getId())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
             leaveService.approveLeave(id, user);
             redirectAttributes.addFlashAttribute("success", "Leave request approved successfully");
         } catch (Exception e) {
@@ -126,11 +138,13 @@ public class ManagerController {
     }
 
     @PostMapping("/reject/{id}")
-    public String rejectLeave(@AuthenticationPrincipal User user,
+    public String rejectLeave(@AuthenticationPrincipal User principal,
                              @PathVariable Long id,
                              @RequestParam(required = false) String reason,
                              RedirectAttributes redirectAttributes) {
         try {
+            User user = userService.findById(principal.getId())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
             leaveService.rejectLeave(id, user, reason);
             redirectAttributes.addFlashAttribute("success", "Leave request rejected");
         } catch (Exception e) {
@@ -141,7 +155,9 @@ public class ManagerController {
     }
 
     @GetMapping("/team")
-    public String teamOverview(@AuthenticationPrincipal User user, Model model) {
+    public String teamOverview(@AuthenticationPrincipal User principal, Model model) {
+        User user = userService.findById(principal.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
         Long departmentId = user.getDepartment() != null ? user.getDepartment().getId() : null;
 
         List<User> teamMembers = departmentId != null
